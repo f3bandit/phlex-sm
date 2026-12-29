@@ -2,7 +2,8 @@
 #pragma once
 
 namespace AppInfo {
-inline constexpr char name[] = "Phlex-SM";    
+inline constexpr char name[] = "Phlex-SM";
 inline constexpr char org[] = "f3bandit";
 inline constexpr char appId[] = "io.github.f3bandit.PhlexSM";
+inline constexpr char repo[] = "f3bandit/phlex-sm";      // GitHub repository the updates come from
 }

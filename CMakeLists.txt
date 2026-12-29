@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(phlex-sm VERSION 0.4.0 LANGUAGES CXX)
+project(phlex-sm VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -20,6 +20,7 @@ qt_add_executable(phlex-sm
     src/imagecache.cpp src/imagecache.h
     src/screensaver.cpp src/screensaver.h
     src/protectedplayer.cpp src/protectedplayer.h
+    src/updater.cpp src/updater.h
     src/appinfo.h
 )
 

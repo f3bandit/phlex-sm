@@ -191,6 +191,65 @@ ApplicationWindow {
         onFinished: { win.focusContent(); }
     }
 
+    // ---- updates from the GitHub releases
+    property bool updateChecked: false
+    property bool updateUserAsked: false         // show download errors only once the user chose to update
+    property string updatePending: ""            // "update" or "restart": waits until nothing is playing
+    function promptUpdate() {
+        if (win.playing || protectedPlayer.running) { win.updatePending = "update"; return; }
+        win.updatePending = "";
+        sheet.open(qsTr("Phlex-SM %1 is available").arg(updater.latestVersion),
+                   [{ label: qsTr("Update now"), detail: qsTr("Downloads it, checks it and installs it (you're on %1)").arg(appVersion), value: "update" },
+                    { label: qsTr("Later"), detail: qsTr("Settings > Check for updates installs it any time"), value: "later" }],
+                   function (v) { if (v === "update") { win.updateUserAsked = true; updater.download(); } });
+    }
+    function promptRestart() {
+        if (win.playing || protectedPlayer.running) { win.updatePending = "restart"; return; }
+        win.updatePending = "";
+        sheet.open(qsTr("Phlex-SM %1 is installed").arg(updater.latestVersion),
+                   [{ label: qsTr("Restart now"), detail: qsTr("Opens the new version"), value: "restart" },
+                    { label: qsTr("Later"), detail: qsTr("The new version opens next time you start Phlex-SM"), value: "later" }],
+                   function (v) { if (v === "restart") { music.stop(); updater.restart(); } });
+    }
+    onPlayingChanged: if (!playing && updatePending !== "") Qt.callLater(updatePending === "update" ? promptUpdate : promptRestart)
+    Timer {
+        interval: 8000
+        running: plex.signedIn && Prefs.updates.autoCheck && !win.updateChecked
+        onTriggered: { win.updateChecked = true; updater.check(); }
+    }
+    Connections {
+        target: updater
+        function onUpdateAvailable(version) { win.promptUpdate() }
+        function onChanged() {
+            if (updater.state === "ready") win.promptRestart();
+            else if (updater.state === "error" && win.updateUserAsked) { win.updateUserAsked = false; toast.show(updater.error); }
+        }
+    }
+    Connections {
+        target: protectedPlayer
+        function onRunningChanged() { if (!protectedPlayer.running && win.updatePending !== "") Qt.callLater(win.updatePending === "update" ? win.promptUpdate : win.promptRestart) }
+    }
+    // download progress, bottom right, while the update comes in
+    Rectangle {
+        visible: updater.state === "downloading"
+        anchors { right: parent.right; bottom: parent.bottom; margins: Theme.px(40) }
+        width: Theme.px(420); height: Theme.px(84); radius: Theme.radius
+        color: Theme.panelHi; border.color: Theme.line; border.width: 1
+        z: 150
+        Column {
+            anchors { fill: parent; margins: Theme.px(18) }
+            spacing: Theme.px(10)
+            Text {
+                text: qsTr("Downloading Phlex-SM %1   %2%").arg(updater.latestVersion).arg(Math.round(updater.progress * 100))
+                font.family: Theme.font; font.pixelSize: Theme.sizeSmall; font.weight: Font.Medium; color: Theme.text
+            }
+            Rectangle {
+                width: parent.width; height: Theme.px(6); radius: height / 2; color: Theme.line
+                Rectangle { width: parent.width * updater.progress; height: parent.height; radius: parent.radius; color: Theme.accent }
+            }
+        }
+    }
+
     MusicPlayer { id: music }
     ChoiceSheet { id: sheet }
     Toast { id: toast }
@@ -224,6 +283,8 @@ ApplicationWindow {
         function onChoose(title, options, onChoose) { sheet.open(title, options, onChoose) }
         function onFocusRail() { rail.forceActiveFocus() }
         function onOpenList(key, title, src) { stack.push(libraryPage, { listKey: key, listTitle: title, src: src || "" }) }
+        function onPromptUpdate() { win.promptUpdate() }
+        function onPromptRestart() { win.promptRestart() }
         function onOpenPerson(person, src, sectionId) { stack.push(personPage, { person: person, sectionId: sectionId }) }
     }
 }

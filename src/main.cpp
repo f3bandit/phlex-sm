@@ -5,6 +5,7 @@
 #include "plexapi.h"
 #include "screensaver.h"
 #include "protectedplayer.h"
+#include "updater.h"
 
 #include <QFontDatabase>
 #include <QGuiApplication>
@@ -37,6 +38,8 @@ int main(int argc, char *argv[]) {
     engine.setNetworkAccessManagerFactory(&imageCache);
     ScreenSaverInhibitor screensaver;
     ProtectedPlayer protectedPlayer;
+    Updater updater(&nam);
+    engine.rootContext()->setContextProperty(QStringLiteral("updater"), &updater);
     engine.rootContext()->setContextProperty(QStringLiteral("protectedPlayer"), &protectedPlayer);
     engine.rootContext()->setContextProperty(QStringLiteral("screensaver"), &screensaver);
     plex.setEngine(&engine);

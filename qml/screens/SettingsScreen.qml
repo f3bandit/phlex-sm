@@ -31,6 +31,30 @@ FocusScope {
         { label: qsTr("White"), value: "#FFFFFF" }, { label: qsTr("Yellow"), value: "#FFE14D" }, { label: qsTr("Light grey"), value: "#C8C8C8" },
         { label: qsTr("Cyan"), value: "#66E0FF" }, { label: qsTr("Green"), value: "#7CFF8A" }
     ]
+    // the update row: what the updater is doing, and what A does next
+    function updateStatus() {
+        switch (updater.state) {
+        case "checking": return qsTr("Checking…");
+        case "uptodate": return qsTr("Up to date (%1)").arg(appVersion);
+        case "available": return qsTr("Version %1 available").arg(updater.latestVersion);
+        case "downloading": return qsTr("Downloading %1%").arg(Math.round(updater.progress * 100));
+        case "ready": return qsTr("%1 installed: restart to finish").arg(updater.latestVersion);
+        case "error": return updater.error;
+        default: return qsTr("Version %1").arg(appVersion);
+        }
+    }
+    function updateAction() {
+        if (updater.state === "available") Nav.promptUpdate();
+        else if (updater.state === "ready") Nav.promptRestart();
+        else if (updater.state === "downloading") Nav.toast(qsTr("Downloading the update…"));
+        else updater.check();
+    }
+    Connections {
+        target: updater
+        function onChanged() { root.changed() }
+        function onProgressChanged() { root.changed() }
+    }
+
     function labelOf(list, v) { var x = list.find(i => i.value === v); return x ? x.label : ""; }
     function pick(title, list, current, set) {
         Nav.choose(title, list.map(i => ({ label: i.label, value: i.value, checked: i.value === current })), function (v) { set(v); root.changed(); });
@@ -59,7 +83,7 @@ FocusScope {
         { type: "toggle", label: qsTr("Show Discover"), detail: qsTr("Trending and popular titles from Plex"), get: () => menuPrefs.showDiscover, set: v => menuPrefs.showDiscover = v },
         { type: "toggle", label: qsTr("Show Watchlist"), detail: qsTr("Your Plex watchlist"), get: () => menuPrefs.showWatchlist, set: v => menuPrefs.showWatchlist = v },
         { type: "toggle", label: qsTr("Show Movies & Shows"), detail: qsTr("Plex's free movies and shows"), get: () => menuPrefs.showMoviesAndShows, set: v => menuPrefs.showMoviesAndShows = v },
-        { type: "toggle", label: qsTr("Hide DRM-protected free titles"), detail: qsTr("Most of Plex's free movies are protected; they only play in a browser"),
+        { type: "toggle", label: qsTr("Hide DRM-protected free titles"), detail: qsTr("Most of Plex's free movies are protected; they play in the separate protected player"),
           get: () => menuPrefs.hideProtected, set: v => menuPrefs.hideProtected = v },
         { type: "toggle", label: qsTr("Show Live TV"), detail: qsTr("Plex's free live channels and guide"), get: () => menuPrefs.showLiveTv, set: v => menuPrefs.showLiveTv = v },
 
@@ -99,7 +123,9 @@ FocusScope {
                           playback.subtitlePosition, v => playback.subtitlePosition = v) },
 
         { type: "section", text: qsTr("About") },
-        { type: "info", text: () => appName + " " + appVersion },
+        { type: "choice", label: qsTr("Check for updates"), icon: "download", value: () => root.updateStatus(), run: () => root.updateAction() },
+        { type: "toggle", label: qsTr("Check for updates automatically"), detail: qsTr("Looks for a new release each time Phlex-SM starts"),
+          get: () => Prefs.updates.autoCheck, set: v => Prefs.updates.autoCheck = v },
         { type: "info", text: () => gamepad.connected ? qsTr("Controller: %1").arg(gamepad.name) : qsTr("No controller found") },
         { type: "info", text: () => qsTr("Plays with mpv; built with Qt. Fonts: Inter, Material Symbols.") }
     ]

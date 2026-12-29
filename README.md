@@ -25,6 +25,7 @@ and every screen works with a gamepad, d-pad or keyboard.
 - **Search** across your server and Plex Discover
 - **Screensaver**: Steam's screensaver stays off while a video plays
 - **Settings**: menu items, start page, playback and subtitle defaults, accent colour, hide DRM titles
+- **Updates itself** from this repository's releases
 
 ## Install on SteamOS
 
@@ -34,6 +35,15 @@ and every screen works with a gamepad, d-pad or keyboard.
 4. Back in Game Mode, open Phlex-SM and sign in with the code it shows at plex.tv/link.
 
 Library artwork (capsule, wide capsule, hero, logo, icon) is in `packaging/steam/`.
+
+## Updates
+
+Phlex-SM checks this repository's latest release each time it starts (Settings > Check for updates
+does it any time, and the automatic check can be turned off there). When a newer version is out it
+asks before doing anything, then downloads `Phlex-SM-x86_64.AppImage` from the release, checks it
+against the SHA-256 GitHub lists for the file, puts it in place of the running AppImage and offers
+to restart into it. A download that doesn't match is thrown away. Nothing is asked or installed
+while a video is playing.
 
 ## Building
 

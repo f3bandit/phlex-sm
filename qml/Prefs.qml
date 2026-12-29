@@ -31,4 +31,9 @@ QtObject {
         property string startPage: "home"
         property bool hideProtected: false
     }
+    // checking GitHub for a newer Phlex-SM
+    property Settings updates: Settings {
+        category: "updates"
+        property bool autoCheck: true
+    }
 }
