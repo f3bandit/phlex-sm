@@ -1,0 +1,7 @@
+{
+  "name": "phlex-sm-drm-player",
+  "version": "1.0.0",
+  "description": "Phlex-SM's player for titles protected with Widevine DRM",
+  "main": "main.js",
+  "private": true
+}

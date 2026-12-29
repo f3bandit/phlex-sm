@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Phlex-SM
+Comment=Plex client for the TV and a controller
+Exec=phlex-sm
+Icon=io.github.f3bandit.PhlexSM
+Categories=AudioVideo;Video;Player;TV;
+Terminal=false
+StartupWMClass=phlex-sm
