@@ -31,8 +31,8 @@ and every screen works with a gamepad, d-pad or keyboard.
 
 ![What each controller button does](docs/controller.png)
 
-Amber is what a button does while browsing, white is what it does while a video plays. In the app,
-Settings > Controller buttons shows the same on Steam's own drawing of the Steam Controller.
+Each button shows two lines: "Menus:" is what it does while browsing, "Video:" is what it does while a video
+plays. In the app, Settings > Controller buttons shows the same on Steam's own drawing of the Steam Controller.
 
 ## Install on SteamOS
 
