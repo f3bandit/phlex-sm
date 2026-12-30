@@ -13,6 +13,7 @@ QtObject {
     signal focusRail()
     signal openList(string key, string title, string src)
     signal openPerson(var person, string src, string sectionId)
+    signal openController()           // the controller diagram
     signal promptUpdate()             // asks whether to install the new version the updater found
     signal promptRestart()            // asks whether to restart into the version just installed
     signal watchStateChanged()        // something was played or marked: pages refresh progress and ticks

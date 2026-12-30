@@ -265,6 +265,7 @@ ApplicationWindow {
     Component { id: albumPage; AlbumScreen {} }
     Component { id: photoPage; PhotoScreen {} }
     Component { id: nowPlayingPage; NowPlayingScreen {} }
+    Component { id: controllerPage; ControllerScreen {} }
 
     // the protected player runs in its own window and reads the controller itself: none of its presses reach the app
     Binding { target: gamepad; property: "suspended"; value: protectedPlayer.running }
@@ -286,6 +287,7 @@ ApplicationWindow {
         function onFocusRail() { rail.forceActiveFocus() }
         function onOpenList(key, title, src) { stack.push(libraryPage, { listKey: key, listTitle: title, src: src || "" }) }
         function onPromptUpdate() { win.promptUpdate() }
+        function onOpenController() { stack.push(controllerPage); win.focusContent(); }
         function onPromptRestart() { win.promptRestart() }
         function onOpenPerson(person, src, sectionId) { stack.push(personPage, { person: person, sectionId: sectionId }) }
     }

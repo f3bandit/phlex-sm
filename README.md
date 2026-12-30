@@ -27,6 +27,13 @@ and every screen works with a gamepad, d-pad or keyboard.
 - **Settings**: menu items, start page, playback and subtitle defaults, accent colour, hide DRM titles
 - **Updates itself** from this repository's releases
 
+## Controller
+
+![What each controller button does](docs/controller.png)
+
+Amber is what a button does while browsing, white is what it does while a video plays. In the app,
+Settings > Controller buttons shows the same on Steam's own drawing of the Steam Controller.
+
 ## Install on SteamOS
 
 1. Download `Phlex-SM-x86_64.AppImage` from Releases and put it in `~/Applications/Phlex-SM/` in Desktop Mode.
@@ -62,6 +69,8 @@ The AppImage is built with `packaging/build-appimage.sh`, which needs `linuxdepl
 Other scripts:
 
 - `packaging/make-artwork.py` makes the Steam library artwork and the app icon
+- `tools/controller-diagram.py` draws the controller diagram above (`docs/controller.png`), which is also the app's
+  fallback when Steam's own drawing isn't on the machine
 - `tools/subset-icons.py` rebuilds the icon font from Material Symbols, with the outlines merged
   and the custom clapperboard icon (`tools/clapper.py`) added
 

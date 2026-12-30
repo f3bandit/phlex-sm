@@ -136,6 +136,9 @@ FocusScope {
           run: () => pick(qsTr("Subtitle position"), [{ label: qsTr("Bottom"), value: 100 }, { label: qsTr("Raised"), value: 90 }, { label: qsTr("Higher"), value: 80 }],
                           playback.subtitlePosition, v => playback.subtitlePosition = v) },
 
+        { type: "section", text: qsTr("Controller") },
+        { type: "choice", label: qsTr("Controller buttons"), icon: "sports_esports", value: () => qsTr("What each button does"), run: () => Nav.openController() },
+
         { type: "section", text: qsTr("About") },
         { type: "choice", label: qsTr("Check for updates"), icon: "download", value: () => root.updateStatus(), run: () => root.updateAction() },
         { type: "toggle", label: qsTr("Check for updates automatically"), detail: qsTr("Looks for a new release each time Phlex-SM starts"),
