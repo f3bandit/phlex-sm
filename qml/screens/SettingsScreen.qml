@@ -4,8 +4,22 @@ import QtCore
 
 FocusScope {
     id: root
-    property int revision: 0            // bumps when a setting changes, so every row shows its new value
+    property int revision: 0            // bumps when a setting changes, so every row shows its new value in place
     function changed() { revision++; }
+    // which rows show depends only on the account (Plex Home users): rebuild the list then, keeping the cursor on its row
+    property int layoutRevision: 0
+    function relayout() {
+        var cur = -1;
+        for (var i = 0; i < rep.count; i++) if (rep.itemAt(i) && rep.itemAt(i).activeFocus) { cur = i; break; }
+        var key = cur >= 0 ? rowKey(shown[cur]) : "";
+        layoutRevision++;
+        revision++;
+        if (key) Qt.callLater(function () {
+            var j = shown.findIndex(r => rowKey(r) === key);
+            if (j >= 0 && rep.itemAt(j)) rep.itemAt(j).forceActiveFocus();
+        });
+    }
+    function rowKey(r) { return r ? (r.type + ":" + (r.label || "")) : ""; }
 
 
     readonly property var playback: Prefs.playback
@@ -129,7 +143,7 @@ FocusScope {
         { type: "info", text: () => gamepad.connected ? qsTr("Controller: %1").arg(gamepad.name) : qsTr("No controller found") },
         { type: "info", text: () => qsTr("Plays with mpv; built with Qt. Fonts: Inter, Material Symbols.") }
     ]
-    readonly property var shown: { revision; return rows.filter(r => !r.show || r.show()); }
+    readonly property var shown: { layoutRevision; return rows.filter(r => !r.show || r.show()); }
 
     Keys.onLeftPressed: Nav.focusRail()
 
@@ -217,5 +231,5 @@ FocusScope {
         }
         if (dir < 0) page.contentY = 0;
     }
-    Connections { target: plex; function onUserChanged() { root.changed() } function onServerChanged() { root.changed() } function onHomeUsersChanged() { root.changed() } }
+    Connections { target: plex; function onUserChanged() { root.relayout() } function onServerChanged() { root.changed() } function onHomeUsersChanged() { root.relayout() } }
 }

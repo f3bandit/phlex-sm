@@ -58,8 +58,8 @@ FocusScope {
         return "";
     }
 
-    function params() {
-        var p = { "X-Plex-Container-Start": allItems.length, "X-Plex-Container-Size": pageSize };
+    function params(start, size) {
+        var p = { "X-Plex-Container-Start": start !== undefined ? start : allItems.length, "X-Plex-Container-Size": size || pageSize };
         if (listKey !== "" || !library) return p;
         if (tab === "library") {
             p.type = typeNumber;
@@ -104,15 +104,29 @@ FocusScope {
     onTabChanged: Qt.callLater(reload)       // after the bindings that depend on the tab have caught up
     Connections {
         target: Nav
-        function onWatchStateChanged() {
-            if (root.tab === "recommended") return;
-            var keep = grid.currentIndex;
-            root.reload();
-            restore.index = keep;
-        }
+        function onWatchStateChanged() { if (root.tab !== "recommended") root.refresh() }
     }
-    QtObject { id: restore; property int index: -1 }
-    onAllItemsChanged: if (restore.index >= 0 && restore.index < allItems.length) { grid.currentIndex = restore.index; restore.index = -1; }
+    // fetches again everything already shown (progress and watched marks) in one go and keeps the cursor on its title
+    function refresh() {
+        if (path === "" || allItems.length === 0) { reload(); return; }
+        var keep = grid.currentIndex;
+        var keepKey = (allItems[keep] || {}).ratingKey || "";
+        var gen = ++generation;
+        loading = true;
+        Api.get(src, path, params(0, Math.max(allItems.length, pageSize)), function (data, err) {
+            if (gen !== root.generation) return;
+            loading = false;
+            if (err) return;
+            var c = Api.container(data);
+            var got = Api.items(data, root.src);
+            if (root.tiles) got.forEach(g => g._tile = root.tab);
+            if (c.totalSize !== undefined) root.total = c.totalSize;
+            root.allItems = got;
+            var at = keepKey ? got.findIndex(i => i.ratingKey === keepKey) : -1;
+            if (at < 0) at = Math.min(keep, got.length - 1);
+            if (at >= 0) { grid.currentIndex = at; grid.positionViewAtIndex(at, GridView.Contain); }
+        });
+    }
 
     function activate(item) {
         if (item._tile === "categories") {

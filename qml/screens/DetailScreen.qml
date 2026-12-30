@@ -114,7 +114,52 @@ FocusScope {
         });
     }
     Component.onCompleted: load()
-    Connections { target: Nav; function onWatchStateChanged() { root.load() } }
+    // after playing or marking something the page is fetched again; the cursor stays on the episode or poster it was on
+    Connections { target: Nav; function onWatchStateChanged() { root.saveFocus(); root.load() } }
+
+    property var keepFocus: null
+    function saveFocus() {
+        keepFocus = null;
+        for (var i = 0; i < episodes.count; i++) {
+            var e = episodes.itemAt(i);
+            if (e && e.activeFocus) { keepFocus = { zone: "episode", key: e.item.ratingKey, index: i }; break; }
+        }
+        for (var j = 0; !keepFocus && j < lower.count; j++) {
+            var r = lower.itemAt(j);
+            if (r && r.activeFocus) {
+                var it = (r.items || [])[r.currentIndex];
+                keepFocus = { zone: "row", title: r.title, index: j, item: r.currentIndex, key: it ? (it.ratingKey || it.id || it.tag) : "" };
+            }
+        }
+        if (keepFocus) keepTimer.restart();
+    }
+    function restoreFocus() {
+        var k = keepFocus;
+        if (!k) return;
+        if (k.zone === "episode") {
+            var n = root.children.findIndex(c => c.ratingKey === k.key);
+            if (n < 0) n = Math.min(k.index, episodes.count - 1);
+            var e = episodes.itemAt(n);
+            if (e && !e.activeFocus) e.forceActiveFocus();
+            return;
+        }
+        for (var j = 0; j < lower.count; j++) {
+            var r = lower.itemAt(j);
+            if (!r || r.title !== k.title) continue;
+            var items = r.items || [];
+            var at = items.findIndex(i => (i.ratingKey || i.id || i.tag) === k.key);
+            if (at < 0) at = Math.min(k.item, items.length - 1);
+            if (at >= 0 && r.currentIndex !== at) r.currentIndex = at;
+            if (!r.activeFocus) r.forceActiveFocus();
+            return;
+        }
+    }
+    // the rows come back one by one (cast, extras, seasons, related), so the cursor is put back as each arrives
+    Timer { id: keepTimer; interval: 3000; onTriggered: root.keepFocus = null }
+    onChildrenChanged: if (keepFocus) Qt.callLater(restoreFocus)
+    onCastChanged: if (keepFocus) Qt.callLater(restoreFocus)
+    onExtrasChanged: if (keepFocus) Qt.callLater(restoreFocus)
+    onRelatedChanged: if (keepFocus) Qt.callLater(restoreFocus)
 
     function markWatched() {
         var w = !P.watched(meta);
