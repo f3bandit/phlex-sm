@@ -9,7 +9,8 @@ FocusScope {
 
     // Steam's drawing: 456 x 320 units, placed in a 1920 x 1080 layout that scales with the screen
     readonly property real unit: 1.70 * Theme.scale
-    readonly property real ox: Theme.px(960) - 456 * unit / 2
+    // centred on this page (the menu takes the left edge of the screen)
+    readonly property real ox: width / 2 - 456 * unit / 2
     readonly property real oy: Theme.px(300)
     readonly property string home: String(StandardPaths.writableLocation(StandardPaths.HomeLocation))
     readonly property var steamDrawings: [
@@ -24,7 +25,7 @@ FocusScope {
         { u: 134, v: 37, side: "left", y: 250, name: qsTr("View"), browse: "", play: qsTr("Show or hide the info bar"), route: "up" },
         { u: 70, v: 6, side: "left", y: 360, name: "LT", browse: "", play: qsTr("Back 10 minutes") },
         { u: 52, v: 30, side: "left", y: 470, name: "LB", browse: "", play: qsTr("Previous chapter") },
-        { u: 60, v: 75, side: "left", y: 580, name: qsTr("D-pad"), browse: qsTr("Move"), play: qsTr("Seek ±10 s (hold: faster) · volume") },
+        { u: 60, v: 75, side: "left", y: 580, name: qsTr("D-pad"), browse: qsTr("Move"), play: qsTr("Seek (hold: faster) · volume") },
         { u: 131, v: 109, side: "left", y: 700, name: qsTr("Left stick"), browse: qsTr("Move"), play: qsTr("Seek ±10 s · volume") },
         { u: 227, v: 192, side: "left", y: 830, name: qsTr("Steam, ··· and trackpads"), browse: qsTr("Steam's own buttons"), play: qsTr("Set in Steam"), route: "down", steam: true },
         { u: 322, v: 43, side: "right", y: 200, name: qsTr("Start"), browse: qsTr("More options · sort and filter"), play: qsTr("Playback menu"), route: "up" },
@@ -37,7 +38,8 @@ FocusScope {
     ]
     function ax(l) { return ox + l.u * unit; }
     function ay(l) { return oy + l.v * unit; }
-    function lx(l) { return Theme.px(l.side === "left" ? 470 : 1450); }
+    function lx(l) { return width / 2 + (l.side === "left" ? -1 : 1) * Theme.px(460); }
+    function tag(t) { return "<b><font color=\"" + Theme.dim + "\">" + t + "</font></b>&nbsp;&nbsp;"; }
 
     Keys.onLeftPressed: Nav.focusRail()
     Rectangle { anchors.fill: parent; color: Theme.bg }
@@ -58,12 +60,12 @@ FocusScope {
             Row {
                 spacing: Theme.px(12)
                 Rectangle { width: Theme.px(18); height: width; radius: width / 2; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: qsTr("Browsing"); font.family: Theme.font; font.pixelSize: Theme.px(26); font.weight: Font.DemiBold; color: Theme.accent }
+                Text { text: qsTr("Menus: while browsing"); font.family: Theme.font; font.pixelSize: Theme.px(26); font.weight: Font.DemiBold; color: Theme.accent }
             }
             Row {
                 spacing: Theme.px(12)
                 Rectangle { width: Theme.px(18); height: width; radius: width / 2; color: Theme.text; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: qsTr("Playing a video"); font.family: Theme.font; font.pixelSize: Theme.px(26); font.weight: Font.DemiBold; color: Theme.text }
+                Text { text: qsTr("Video: while a video plays"); font.family: Theme.font; font.pixelSize: Theme.px(26); font.weight: Font.DemiBold; color: Theme.text }
             }
         }
 
@@ -126,17 +128,20 @@ FocusScope {
                     text: label.modelData.name
                     font.family: Theme.font; font.pixelSize: Theme.px(26); font.weight: Font.Bold; color: Theme.text
                 }
+                // each line says when it applies: "Menus:" while browsing, "Video:" while a video plays
                 Text {
                     id: t2
                     width: label.width; horizontalAlignment: label.onLeft ? Text.AlignRight : Text.AlignLeft
-                    text: label.modelData.browse || qsTr("Not used")
+                    textFormat: Text.StyledText
+                    text: root.tag(qsTr("Menus:")) + (label.modelData.browse || qsTr("Not used"))
                     font.family: Theme.font; font.pixelSize: Theme.px(22); font.weight: Font.Medium
                     color: label.modelData.browse ? Theme.accent : Theme.faint
                 }
                 Text {
                     id: t3
                     width: label.width; horizontalAlignment: label.onLeft ? Text.AlignRight : Text.AlignLeft
-                    text: label.modelData.play
+                    textFormat: Text.StyledText
+                    text: root.tag(qsTr("Video:")) + label.modelData.play
                     font.family: Theme.font; font.pixelSize: Theme.px(22); font.weight: Font.Medium
                     color: label.modelData.steam ? Theme.dim : Theme.text
                 }

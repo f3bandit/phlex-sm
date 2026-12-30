@@ -16,8 +16,8 @@ add(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="
 add(f'<rect width="{W}" height="{H}" fill="{BG}"/>')
 # title and legend
 add(f'<text x="80" y="110" font-family="{F}" font-size="56" font-weight="700" fill="{TEXT}">Controller</text>')
-add(f'<circle cx="86" cy="160" r="9" fill="{AMBER}"/><text x="106" y="168" font-family="{F}" font-size="26" font-weight="600" fill="{AMBER}">Browsing</text>')
-add(f'<circle cx="276" cy="160" r="9" fill="{TEXT}"/><text x="296" y="168" font-family="{F}" font-size="26" font-weight="600" fill="{TEXT}">Playing a video</text>')
+add(f'<circle cx="86" cy="160" r="9" fill="{AMBER}"/><text x="106" y="168" font-family="{F}" font-size="26" font-weight="600" fill="{AMBER}">Menus: while browsing</text>')
+add(f'<circle cx="436" cy="160" r="9" fill="{TEXT}"/><text x="456" y="168" font-family="{F}" font-size="26" font-weight="600" fill="{TEXT}">Video: while a video plays</text>')
 
 # ---- the controller (an original drawing: rounded body with two grips)
 body = (f"M {cx-250} {cy-150} C {cx-120} {cy-185}, {cx+120} {cy-185}, {cx+250} {cy-150} "
@@ -65,7 +65,7 @@ L = [
     ((cx-260, cy-212), "left", 250, "LT", "—", "Back 10 minutes"),
     ((cx-330, cy-151), "left", 360, "LB", "—", "Previous chapter"),
     ((LS[0]-52, LS[1]), "left", 480, "Left stick", "Move", "Seek ±10 s · volume"),
-    ((DP[0]-46, DP[1]), "left", 610, "D-pad", "Move", "Seek ±10 s (hold: faster) · volume"),
+    ((DP[0]-46, DP[1]), "left", 610, "D-pad", "Move", "Seek (hold: faster) · volume"),
     ((VW[0]-24, VW[1]), "left", 740, "View", "—", "Show or hide the info bar"),
     ((ST[0], ST[1]-14), "right", 200, "Start", "More options · sort and filter", "Playback menu"),
     ((cx+330, cy-192), "right", 305, "RT", "—", "Forward 10 minutes"),
@@ -83,8 +83,8 @@ for (ax, ay), side, ly, name, browse, play in L:
     add(f'<polyline points="{pts}" fill="none" stroke="{FAINT}" stroke-width="2"/>')
     add(f'<circle cx="{ax}" cy="{ay}" r="5" fill="{AMBER}"/>')
     add(f'<text x="{tx}" y="{ly-26}" text-anchor="{anchor}" font-family="{F}" font-size="26" font-weight="700" fill="{TEXT}">{name}</text>')
-    add(f'<text x="{tx}" y="{ly+6}" text-anchor="{anchor}" font-family="{F}" font-size="22" font-weight="500" fill="{AMBER if browse != "—" else FAINT}">{browse if browse != "—" else "Not used"}</text>')
-    add(f'<text x="{tx}" y="{ly+36}" text-anchor="{anchor}" font-family="{F}" font-size="22" font-weight="500" fill="{TEXT}">{play}</text>')
+    add(f'<text x="{tx}" y="{ly+6}" text-anchor="{anchor}" font-family="{F}" font-size="22" font-weight="500" fill="{AMBER if browse != "—" else FAINT}"><tspan font-weight="700" fill="{DIM}">Menus:</tspan><tspan dx="10">{browse if browse != "—" else "Not used"}</tspan></text>')
+    add(f'<text x="{tx}" y="{ly+36}" text-anchor="{anchor}" font-family="{F}" font-size="22" font-weight="500" fill="{TEXT}"><tspan font-weight="700" fill="{DIM}">Video:</tspan><tspan dx="10">{play}</tspan></text>')
 
 add(f'<text x="{W/2}" y="{H-50}" text-anchor="middle" font-family="{F}" font-size="22" fill="{DIM}">B goes back everywhere · in the "Up next" countdown, A plays now and any other button cancels</text>')
 add('</svg>')
