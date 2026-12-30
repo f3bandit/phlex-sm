@@ -18,6 +18,9 @@ FocusScope {
     readonly property real pxPerSecond: Theme.px(560) / 3600
 
     Timer { interval: 30000; running: root.visible; repeat: true; onTriggered: root.now = Date.now() / 1000 }
+    // a new day: every channel's programmes are fetched again (the rows ask for theirs as they show)
+    readonly property string today: { var d = new Date(now * 1000); return d.getFullYear() + "-" + P.pad2(d.getMonth() + 1) + "-" + P.pad2(d.getDate()); }
+    onTodayChanged: programmes = ({})
 
     function loadCategories() {
         Api.get("epg", "/", {}, function (d) {
@@ -233,6 +236,8 @@ FocusScope {
                 required property int index
                 readonly property bool focused: ListView.isCurrentItem && guide.activeFocus
                 readonly property var list: root.programmes[modelData.gridKey] || []
+                readonly property bool needsGuide: root.programmes[modelData.gridKey] === undefined
+                onNeedsGuideChanged: if (needsGuide) root.loadProgrammes(modelData)
                 width: guide.width - Theme.margin
                 height: Theme.px(104)
                 Component.onCompleted: root.loadProgrammes(modelData)

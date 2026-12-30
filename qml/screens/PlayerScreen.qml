@@ -70,6 +70,7 @@ FocusScope {
 
     function start(it, fromStart) {
         if (!it) return;
+        if (session) { plex.stopTranscode(session); session = ""; }
         nextUp = null; countdown = 0; ended = false; statsShown = false; markers = [];
         src = it._src || "";
         live = !!it._live;
@@ -151,7 +152,8 @@ FocusScope {
         });
     }
     function seekTo(seconds) {
-        seconds = Math.max(0, Math.min(seconds, duration - 1));
+        // while the length isn't known yet only the start is a limit
+        seconds = duration > 1 ? Math.max(0, Math.min(seconds, duration - 1)) : Math.max(0, seconds);
         if (transcoding && (seconds < base || seconds > base + mpv.duration + 30)) openAt(seconds);
         else mpv.seek(seconds - base);
     }
@@ -165,6 +167,7 @@ FocusScope {
             plex.openInBrowser(P.webUrl(m));
             return;
         }
+        if (root.active) root.stop();       // e.g. autoplay moved on to a protected episode
         var part = dash.Part[0];
         var ok = protectedPlayer.start({
             manifest: Api.mediaUrl(src, part.key),
@@ -191,9 +194,11 @@ FocusScope {
         active = false;
         countdown = 0;
         sleepTimer.stop();
-        Nav.watchStateChanged();
+        refreshLater.restart();
         finished();
     }
+    // the pages fetch progress and ticks again once Plex has taken the "stopped" report sent just before
+    Timer { id: refreshLater; interval: 800; onTriggered: Nav.watchStateChanged() }
 
     // ---- reporting progress to Plex
     function report(state) {

@@ -266,7 +266,9 @@ ApplicationWindow {
     Component { id: photoPage; PhotoScreen {} }
     Component { id: nowPlayingPage; NowPlayingScreen {} }
 
-    // the protected player runs in its own window; when it closes, progress and ticks are fetched again
+    // the protected player runs in its own window and reads the controller itself: none of its presses reach the app
+    Binding { target: gamepad; property: "suspended"; value: protectedPlayer.running }
+    // when it closes, progress and ticks are fetched again
     Connections {
         target: protectedPlayer
         function onError(text) { toast.show(qsTr("Protected player: %1").arg(text)) }

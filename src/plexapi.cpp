@@ -11,6 +11,9 @@
 #include <QSettings>
 #include <QSysInfo>
 #include <QUuid>
+#include <QPointer>
+#include <QTimer>
+#include <functional>
 #include <memory>
 
 namespace {
@@ -57,6 +60,12 @@ void PlexApi::loadHomeUsers() {
         reply->deleteLater();
         const int code = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (code == 401) { signOut(); return; }
+        if (reply->error() != QNetworkReply::NoError && code == 0) {      // no network yet (just woke up, say)
+            setStatus(tr("Couldn't reach plex.tv: %1. Trying again…").arg(reply->errorString()));
+            QTimer::singleShot(4000, this, [this] { if (signedIn()) loadHomeUsers(); });
+            return;
+        }
+        setStatus(QString());
         const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
         const QJsonArray users = doc.isArray() ? doc.array() : doc.object().value(QStringLiteral("users")).toArray();
         m_homeUsers.clear();
@@ -317,8 +326,10 @@ void PlexApi::tryConnections(const QVariantMap &server) {
     }
     auto best = std::make_shared<int>(99);
     auto pending = std::make_shared<int>(int(attempts.size()));
-    auto settleTimer = std::make_shared<QTimer>();
+    // owned by this object (not by the replies), so it still fires after every reply is gone
+    QPointer<QTimer> settleTimer = new QTimer(this);
     settleTimer->setSingleShot(true);
+    auto bestCommit = std::make_shared<std::function<void()>>();
     // a remote or relayed answer waits briefly in case a better (local) one arrives
     for (const Attempt &a : attempts) {
         QNetworkRequest r(QUrl(a.uri + QStringLiteral("/identity")));
@@ -343,14 +354,21 @@ void PlexApi::tryConnections(const QVariantMap &server) {
                     setStatus(QString());
                     emit serverChanged();
                 };
+                *bestCommit = commit;
                 if (a.rank == 0) commit();
-                else {
+                else if (settleTimer) {
                     settleTimer->disconnect();
-                    connect(settleTimer.get(), &QTimer::timeout, this, commit);
+                    connect(settleTimer, &QTimer::timeout, this, commit);
                     settleTimer->start(1200);
                 }
             }
-            if (*pending == 0 && *best == 99) setStatus(tr("Couldn't reach %1").arg(m_serverName));
+            if (*pending == 0) {
+                // every address has answered: nothing better can come, so use the best one now
+                if (settleTimer) settleTimer->stop();
+                if (*best == 99) setStatus(tr("Couldn't reach %1").arg(m_serverName));
+                else if (*bestCommit) (*bestCommit)();
+                if (settleTimer) settleTimer->deleteLater();
+            }
         });
     }
 }

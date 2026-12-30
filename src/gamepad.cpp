@@ -62,7 +62,15 @@ void Gamepad::openFirst() {
     }
 }
 
+void Gamepad::setSuspended(bool on) {
+    if (on == m_suspended) return;
+    m_suspended = on;
+    m_held.clear();               // nothing held carries over to (or back from) the other window
+    emit suspendedChanged();
+}
+
 void Gamepad::press(int key, bool down, bool autoRepeat) {
+    if (m_suspended) return;
     QWindow *w = QGuiApplication::focusWindow();
     if (!w) {
         const auto all = QGuiApplication::topLevelWindows();

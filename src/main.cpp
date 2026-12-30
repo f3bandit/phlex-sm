@@ -34,11 +34,13 @@ int main(int argc, char *argv[]) {
     Gamepad gamepad;
     ImageCacheFactory imageCache;
 
-    QQmlApplicationEngine engine;
-    engine.setNetworkAccessManagerFactory(&imageCache);
+    // made before the engine so they outlive it: QML still refers to them while it shuts down
     ScreenSaverInhibitor screensaver;
     ProtectedPlayer protectedPlayer;
     Updater updater(&nam);
+
+    QQmlApplicationEngine engine;
+    engine.setNetworkAccessManagerFactory(&imageCache);
     engine.rootContext()->setContextProperty(QStringLiteral("updater"), &updater);
     engine.rootContext()->setContextProperty(QStringLiteral("protectedPlayer"), &protectedPlayer);
     engine.rootContext()->setContextProperty(QStringLiteral("screensaver"), &screensaver);

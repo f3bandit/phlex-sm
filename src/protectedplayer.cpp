@@ -63,6 +63,16 @@ bool ProtectedPlayer::start(const QVariantMap &job) {
         m_proc = nullptr;
         emit runningChanged();
     });
+    // the helper couldn't even start: tidy up as if it had ended, so nothing waits on it
+    connect(m_proc, &QProcess::errorOccurred, this, [this, path](QProcess::ProcessError e) {
+        if (e != QProcess::FailedToStart || !m_proc) return;
+        QFile::remove(path);
+        emit error(tr("Couldn't start the protected player (%1)").arg(m_proc->errorString()));
+        emit finished(m_lastMs, false);
+        m_proc->deleteLater();
+        m_proc = nullptr;
+        emit runningChanged();
+    });
     const QString dirPath = helperDir();
     // --no-sandbox: Chromium's sandbox helper needs to be installed setuid root, which an AppImage can't do
     m_proc->start(dirPath + QStringLiteral("/electron"),

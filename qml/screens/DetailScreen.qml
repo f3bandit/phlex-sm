@@ -164,13 +164,15 @@ FocusScope {
     function markWatched() {
         var w = !P.watched(meta);
         if (src) {
-            Api.send("PUT", src === "discover" ? "discover" : src, w ? "/actions/scrobble" : "/actions/unscrobble", { ratingKey: meta.ratingKey }, function () {
+            Api.send("PUT", src === "discover" ? "discover" : src, w ? "/actions/scrobble" : "/actions/unscrobble", { ratingKey: meta.ratingKey }, function (d, err) {
+                if (err) { Nav.toast(qsTr("Couldn't mark it: %1").arg(err)); return; }
                 Nav.toast(w ? qsTr("Marked as watched") : qsTr("Marked as unwatched"));
                 root.load();
             });
             return;
         }
-        plex.setWatched(meta.ratingKey, w, function () {
+        plex.setWatched(meta.ratingKey, w, function (d, err) {
+            if (err) { Nav.toast(qsTr("Couldn't mark it: %1").arg(err)); return; }
             Nav.toast(w ? qsTr("Marked as watched") : qsTr("Marked as unwatched"));
             Nav.watchStateChanged();
         });
@@ -200,7 +202,7 @@ FocusScope {
     }
     function moreMenu() {
         var o = [];
-        if (meta.type !== "season" && meta.type !== "show" || true) o.push({ label: P.watched(meta) ? qsTr("Mark unwatched") : qsTr("Mark watched"), value: "watched" });
+        o.push({ label: P.watched(meta) ? qsTr("Mark unwatched") : qsTr("Mark watched"), value: "watched" });
         if (discoverKey) o.push({ label: onWatchlist ? qsTr("Remove from watchlist") : qsTr("Add to watchlist"), value: "watchlist" });
         if (extras.length || meta.primaryExtraKey) o.push({ label: qsTr("Play trailer"), value: "trailer" });
         if ((meta.Media || []).length > 1) o.push({ label: qsTr("Choose version"), value: "version" });
@@ -475,7 +477,7 @@ FocusScope {
                         Keys.onPressed: (e) => {
                             if (e.key === Qt.Key_X) {           // X: watched / unwatched
                                 var w = !P.watched(modelData);
-                                plex.setWatched(modelData.ratingKey, w, function () { Nav.watchStateChanged(); });
+                                plex.setWatched(modelData.ratingKey, w, function (d, err) { if (err) Nav.toast(qsTr("Couldn't mark it: %1").arg(err)); else Nav.watchStateChanged(); });
                                 e.accepted = true;
                             } else if (e.key === Qt.Key_Menu) { Nav.open(modelData); e.accepted = true; }
                         }
